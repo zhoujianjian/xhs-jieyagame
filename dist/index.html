@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>出气小屋 · 情绪解压</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: 100%; touch-action: manipulation; }
+  body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f4f2ed;
+    color: #2b2b2b;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  [hidden] { display: none !important; }
+  .app { min-height: 100%; padding: 0 16px 22px; }
+</style>
+<link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+
+<!-- ============ 玩法大厅：默认首屏，两个玩法并列可见、卡片上直接能玩 ============ -->
+<section class="home" id="homeView">
+  <header class="home-top">
+    <div class="home-brand">
+      <h1 class="logo">出气小屋</h1>
+      <p class="sub">今天想怎么解压？点一下就能玩</p>
+    </div>
+    <div class="switch-group">
+      <button class="switch" type="button" data-role="sound" aria-pressed="true" aria-label="音效开关">🔊</button>
+      <button class="switch" type="button" data-role="vibe" aria-pressed="true" aria-label="振动开关">📳</button>
+    </div>
+  </header>
+
+  <div class="home-stats">
+    <span id="homeCalmStat">今日已捏 0 个</span>
+    <span id="homeRageStat">已发泄 0 次</span>
+  </div>
+
+  <div class="home-cards">
+    <article class="play-card play-card--calm" id="calmCard" data-view="calm">
+      <div class="play-head">
+        <span class="play-emoji">😌</span>
+        <div class="play-titles">
+          <h2>温柔捏</h2>
+          <p>把烦写进泡泡，一个个捏掉</p>
+        </div>
+        <span class="play-tag">每日新纸</span>
+      </div>
+      <div class="mini-stage" id="miniCalmStage">
+        <div class="mini-grid" id="miniGrid" role="group" aria-label="试玩泡泡纸，点一下就能捏爆">
+          <button class="bubble mini-bubble" type="button" aria-label="泡泡"></button>
+          <button class="bubble mini-bubble" type="button" aria-label="泡泡"></button>
+          <button class="bubble mini-bubble" type="button" aria-label="泡泡"></button>
+          <button class="bubble mini-bubble" type="button" aria-label="泡泡"></button>
+          <button class="bubble mini-bubble word" type="button" data-word="甲方" aria-label="泡泡：甲方">甲方</button>
+          <button class="bubble mini-bubble" type="button" aria-label="泡泡"></button>
+          <button class="bubble mini-bubble" type="button" aria-label="泡泡"></button>
+          <button class="bubble mini-bubble is-face" type="button" aria-label="笑脸泡泡"></button>
+          <button class="bubble mini-bubble" type="button" aria-label="泡泡"></button>
+          <button class="bubble mini-bubble word" type="button" data-word="KPI" aria-label="泡泡：KPI">KPI</button>
+          <button class="bubble mini-bubble" type="button" aria-label="泡泡"></button>
+          <button class="bubble mini-bubble" type="button" aria-label="泡泡"></button>
+        </div>
+        <div class="mini-fx" id="miniCalmFx" aria-hidden="true"></div>
+      </div>
+      <div class="play-foot">
+        <span class="mini-count" id="miniCalmCount">这里就能捏 · 试玩 0 / 12</span>
+        <button class="play-cta" type="button">进去捏个够 →</button>
+      </div>
+    </article>
+
+    <article class="play-card play-card--rage" id="rageCard" data-view="rage">
+      <div class="play-head">
+        <span class="play-emoji">🔥</span>
+        <div class="play-titles">
+          <h2>狂暴发泄</h2>
+          <p>上传 TA 的照片，砸到爽</p>
+        </div>
+        <span class="play-tag">可传照片</span>
+      </div>
+      <div class="mini-stage mini-stage--rage" id="miniRageStage">
+        <div class="mini-target" id="miniTarget" role="group" aria-label="试玩靶子，点一下就能发泄">
+          <img class="mini-avatar" id="miniAvatar" alt="发泄对象" hidden />
+          <span class="mini-face" id="miniFace" aria-hidden="true">🙂</span>
+        </div>
+        <div class="mini-fx" id="miniRageFx" aria-hidden="true"></div>
+        <div class="mini-meter"><i id="miniMeterFill"></i></div>
+      </div>
+      <div class="play-foot">
+        <span class="mini-count" id="miniRageCount">这里就能砸 · 击中 0 次</span>
+        <button class="play-cta play-cta--rage" type="button">进去发泄 →</button>
+      </div>
+    </article>
+  </div>
+
+  <p class="home-note">两个玩法都能直接在这儿玩 · 无广告 · 无倒计时 · 不用登录</p>
+</section>
+
+<!-- ============ 完整玩法一：温柔捏泡泡纸 ============ -->
+<main class="app" id="calmView" hidden>
+  <header class="topbar">
+    <button class="back-btn back-btn--light" id="calmBack" type="button">‹ 全部玩法</button>
+    <h1 class="logo">温柔捏</h1>
+    <div class="switch-group">
+      <button class="switch" type="button" data-role="sound" aria-pressed="true" aria-label="音效开关">🔊</button>
+      <button class="switch" type="button" data-role="vibe" aria-pressed="true" aria-label="振动开关">📳</button>
+    </div>
+  </header>
+  <p class="sub" id="sub">把今天的烦，一个一个捏掉</p>
+
+  <div class="moods" id="moods" role="group" aria-label="今天的心情">
+    <button class="chip is-on" type="button" data-mood="fan">烦死了</button>
+    <button class="chip" type="button" data-mood="lei">累坏了</button>
+    <button class="chip" type="button" data-mood="jiao">有点慌</button>
+    <button class="chip" type="button" data-mood="yang">手痒</button>
+  </div>
+
+  <div class="meta">
+    <span id="todayStat">今日已捏 0 个</span>
+    <span id="progress">本张 0 / 35</span>
+  </div>
+
+  <section class="paper-wrap">
+    <div class="paper">
+      <div class="grid" id="grid" role="group" aria-label="泡泡纸，点按或滑过即可捏爆">
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+        <button class="bubble" type="button" aria-label="泡泡"></button>
+      </div>
+    </div>
+    <button class="pull-tab" id="newPaperBtn" type="button">拉我换纸 ↗</button>
+  </section>
+
+  <div class="feel" id="feel" role="group" aria-label="泡泡纸手感">
+    <button class="feel-btn" type="button" data-thick="0" aria-pressed="true">薄脆</button>
+    <button class="feel-btn" type="button" data-thick="1" aria-pressed="false">厚实</button>
+  </div>
+
+  <p class="hint">
+    轻点或按住滑过泡泡就能捏爆<br />
+    没有倒计时、也没有失败，想捏多久捏多久
+  </p>
+</main>
+
+<!-- ============ 完整玩法二：狂暴发泄 ============ -->
+<section class="rage" id="rageView" hidden>
+  <header class="rage-top">
+    <button class="back-btn" id="rageBack" type="button">‹ 全部玩法</button>
+    <div class="rage-stats">
+      <span id="rageHitsEl">击中 0</span>
+      <span id="rageComboEl">连击 0</span>
+    </div>
+    <div class="switch-group switch-group--dark">
+      <button class="switch" type="button" data-role="sound" aria-pressed="true" aria-label="音效开关">🔊</button>
+      <button class="switch" type="button" data-role="vibe" aria-pressed="true" aria-label="振动开关">📳</button>
+    </div>
+  </header>
+  <div class="rage-target">
+    <div class="target-card">
+      <button class="avatar-btn" id="avatarBtn" type="button" aria-label="上传发泄对象照片">
+        <img id="avatarImg" alt="发泄对象照片" hidden />
+        <span class="avatar-fallback" id="avatarFallback" aria-hidden="true">🙂</span>
+      </button>
+      <div class="target-info">
+        <span class="target-label">发泄对象</span>
+        <input class="name-input" id="targetName" type="text" maxlength="8" value="大好人" aria-label="给发泄对象起个名字" />
+      </div>
+      <button class="edit-btn" id="editAvatarBtn" type="button">编辑</button>
+      <button class="clear-btn" id="clearAvatarBtn" type="button" hidden>还原</button>
+    </div>
+    <p class="target-hint">点头像或「编辑」上传 TA 的照片 · 照片只在本机使用，不会上传服务器</p>
+    <input type="file" id="avatarInput" accept="image/*" hidden />
+  </div>
+  <div class="rage-stage" id="rageStage">
+    <canvas id="rageCanvas"></canvas>
+    <div class="rage-meter" aria-hidden="true">
+      <span class="meter-label">怒气值</span>
+      <div class="meter-track"><i id="rageFill"></i></div>
+      <b id="rageNum">0</b>
+    </div>
+    <p class="rage-tip" id="rageTip" role="status">点击屏幕，开始发泄</p>
+  </div>
+  <div class="rage-items" id="rageItems" role="group" aria-label="解压方式">
+    <button class="item-btn is-on" type="button" data-item="tap">👋 点击</button>
+    <button class="item-btn" type="button" data-item="sand">沙包</button>
+    <button class="item-btn" type="button" data-item="plate">盘子</button>
+    <button class="item-btn" type="button" data-item="stone">石头</button>
+    <button class="item-btn" type="button" data-item="bomb">炸弹</button>
+  </div>
+  <p class="rage-note">仅供自我解压 · 请勿攻击或骚扰真实他人</p>
+</section>
+
+<div class="combo" id="combo" aria-hidden="true"></div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-mask" id="sheetMask"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <p class="sheet-kicker">这张纸捏完了</p>
+    <h2 class="sheet-title" id="sheetTitle">你捏爆了 35 个泡泡</h2>
+    <p class="sheet-line" id="sheetLine">今天捏掉的烦：—</p>
+    <blockquote class="sheet-quote" id="sheetQuote">—</blockquote>
+    <img class="card-preview" id="cardPreview" alt="今天的情绪卡" hidden />
+    <div class="sheet-actions">
+      <button class="btn btn-main" id="cardBtn" type="button">生成情绪卡</button>
+      <button class="btn" id="noteBtn" type="button">发笔记</button>
+      <button class="btn btn-ghost" id="againBtn" type="button">换一张纸</button>
+    </div>
+    <p class="foot-note" id="footNote">每天一张新纸 · 明天再来捏</p>
+  </div>
+</div>
+
+<canvas id="cardCanvas" width="750" height="1000" hidden></canvas>
+
+<script defer src="./assets/app.js"></script>
+</body>
+</html>

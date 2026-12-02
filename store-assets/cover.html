@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 900px; height: 1200px; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #f8f5ef 0%, #efe9dd 58%, #e7dfd0 100%);
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+    color: #2b2b2b;
+  }
+  .deco {
+    position: absolute; border-radius: 50%;
+    background-image: radial-gradient(circle at 32% 26%, #ffffff 0%, #f5f4f1 40%, #e3e0d9 100%);
+    box-shadow: inset 0 -4px 8px rgba(120,112,96,.12), inset 0 4px 6px rgba(255,255,255,.9);
+  }
+
+  /* 小屋门牌：品牌名的视觉落点 */
+  .sign {
+    position: absolute; left: 72px; top: 64px; width: 756px; height: 268px;
+    background: #fffdf9; border: 1px solid #e9e2d6; border-radius: 38px;
+    box-shadow: 0 18px 44px rgba(90, 80, 62, .13), 0 3px 10px rgba(90, 80, 62, .08);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .sign::before, .sign::after {
+    content: ""; position: absolute; top: 20px; width: 12px; height: 12px;
+    border-radius: 50%; background: #ded7ca;
+  }
+  .sign::before { left: 30px; }
+  .sign::after { right: 30px; }
+  .sign-kicker {
+    background: #2b2b2b; color: #fff; font-size: 22px; font-weight: 600;
+    padding: 8px 22px; border-radius: 999px; letter-spacing: 2px;
+  }
+  .sign-main { display: flex; align-items: center; justify-content: center; margin-top: 18px; }
+  .hut { position: relative; width: 78px; height: 74px; margin-right: 20px; }
+  .hut .roof {
+    position: absolute; left: 0; top: 0; width: 0; height: 0;
+    border-left: 39px solid transparent; border-right: 39px solid transparent;
+    border-bottom: 36px solid #ff8a5c;
+  }
+  .hut .wall {
+    position: absolute; left: 11px; top: 34px; width: 56px; height: 40px;
+    background: #f5ddc7; border-radius: 7px;
+  }
+  .hut .door {
+    position: absolute; left: 30px; top: 50px; width: 18px; height: 24px;
+    background: #c98a63; border-radius: 5px 5px 0 0;
+  }
+  h1 { font-size: 92px; font-weight: 800; letter-spacing: 3px; }
+  .tagline { margin-top: 16px; font-size: 30px; color: #6d6a64; letter-spacing: 1px; }
+
+  /* 双玩法橱窗：一眼看到两种出气方式 */
+  .rooms { position: absolute; left: 72px; top: 372px; width: 756px; height: 486px; display: flex; }
+  .room { position: relative; flex: 1 1 0; border-radius: 34px; padding: 26px 24px; overflow: hidden; }
+  .room + .room { margin-left: 20px; }
+  .room--calm {
+    background: #fdfdfc; border: 1px solid #eae5dc;
+    box-shadow: 0 16px 38px rgba(90, 80, 62, .12);
+  }
+  .room--rage {
+    background: linear-gradient(150deg, #3d3129 0%, #2a211b 58%, #1e1712 100%);
+    border: 1px solid rgba(255, 138, 92, .3);
+    box-shadow: 0 16px 38px rgba(46, 32, 24, .24);
+  }
+  .room-head { display: flex; align-items: center; }
+  .num {
+    font-size: 19px; font-weight: 700; color: #a08256;
+    border: 1px solid #e6dcc9; border-radius: 999px; padding: 4px 11px;
+  }
+  .room--rage .num { color: #ffab84; border-color: rgba(255, 138, 92, .4); }
+  .room-title { margin-left: 12px; font-size: 32px; font-weight: 700; }
+  .room--rage .room-title { color: #f3ede4; }
+  .room-sub { margin-top: 8px; font-size: 20px; color: #a49f96; }
+  .room--rage .room-sub { color: #b6a695; }
+
+  .mini-grid { display: grid; grid-template-columns: repeat(3, 80px); grid-gap: 14px; width: 268px; margin: 30px auto 0; }
+  .bubble {
+    position: relative; height: 80px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: #6d6a64;
+    background-image: radial-gradient(circle at 32% 26%, #ffffff 0%, #f5f4f1 40%, #e3e0d9 100%);
+    box-shadow: inset 0 -3px 6px rgba(120,112,96,.14), inset 0 3px 5px rgba(255,255,255,.95), 0 1px 3px rgba(120,112,96,.1);
+  }
+  .bubble::before {
+    content: ""; position: absolute; left: 24%; top: 14%; width: 24%; height: 15%;
+    border-radius: 50%; background: rgba(255,255,255,.95);
+  }
+  .bubble.face { color: transparent; }
+  .bubble.face::before {
+    content: ""; left: 33%; top: 40%; width: 6px; height: 6px;
+    border-radius: 50%; background: #a09a90; box-shadow: 18px 0 0 #a09a90;
+  }
+  .bubble.face::after {
+    content: ""; position: absolute; left: 50%; top: 56%; width: 15px; height: 8px;
+    margin-left: -7px; border-bottom: 3px solid #a09a90; border-radius: 0 0 15px 15px;
+  }
+  .bubble.popped {
+    background-image: radial-gradient(circle at 50% 46%, #e6e3dc 0%, #dcd8d0 60%, #d1cdc4 100%);
+    box-shadow: inset 0 4px 9px rgba(110,100,84,.24), inset 0 -2px 3px rgba(255,255,255,.7);
+    transform: scale(.95); color: transparent;
+  }
+  .bubble.popped::before { content: none; }
+  .bubble.word-b { color: #5d5a55; }
+
+  .target {
+    position: relative; width: 172px; height: 172px; margin: 26px auto 0;
+    border-radius: 50%; background: #f3e6d4; border: 3px solid #ff8a5c;
+    display: flex; align-items: center; justify-content: center; font-size: 84px;
+    box-shadow: 0 0 0 12px rgba(255,138,92,.12), 0 10px 26px rgba(0,0,0,.3);
+  }
+  .meter {
+    width: 224px; height: 12px; border-radius: 999px;
+    background: rgba(255,255,255,.14); margin: 28px auto 0; overflow: hidden;
+  }
+  .meter i { display: block; width: 64%; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #ffb26b, #ff5c33); }
+  .fly {
+    position: absolute; right: 20px; top: 200px;
+    font-size: 25px; font-weight: 800; color: #ffab84;
+  }
+  .room-foot {
+    position: absolute; left: 0; right: 0; bottom: 22px;
+    text-align: center; font-size: 20px; color: #a49f96;
+  }
+  .room--rage .room-foot { color: #a99c8c; }
+
+  .caption { position: absolute; left: 0; right: 0; top: 890px; text-align: center;
+    font-size: 26px; color: #a49f96; letter-spacing: 1px; }
+  .tags { position: absolute; left: 0; right: 0; top: 958px; display: flex; justify-content: center; }
+  .tag {
+    background: rgba(255,255,255,.9); border: 1px solid #e2ddd2; color: #6d6a64;
+    font-size: 25px; padding: 10px 22px; border-radius: 999px;
+  }
+  .tags > * + * { margin-left: 16px; }
+  .brand { position: absolute; left: 0; right: 0; top: 1042px; text-align: center;
+    font-size: 26px; color: #a49f96; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="deco" style="left:-70px; top:250px; width:200px; height:200px; opacity:.6;"></div>
+  <div class="deco" style="right:-60px; top:120px; width:170px; height:170px; opacity:.55;"></div>
+  <div class="deco" style="right:54px; bottom:210px; width:110px; height:110px; opacity:.5;"></div>
+
+  <header class="sign">
+    <span class="sign-kicker">情绪解压 · 两种玩法</span>
+    <div class="sign-main">
+      <div class="hut"><i class="roof"></i><i class="wall"></i><i class="door"></i></div>
+      <h1>出气小屋</h1>
+    </div>
+    <p class="tagline">捏泡泡砸靶子把今天的不爽清空</p>
+  </header>
+
+  <section class="rooms">
+    <article class="room room--calm">
+      <div class="room-head"><span class="num">01</span><h2 class="room-title">😌 温柔捏</h2></div>
+      <p class="room-sub">把烦写进泡泡，一个个捏掉</p>
+      <div class="mini-grid">
+        <div class="bubble popped"></div>
+        <div class="bubble word-b">甲方</div>
+        <div class="bubble popped"></div>
+        <div class="bubble word-b">KPI</div>
+        <div class="bubble face"></div>
+        <div class="bubble popped"></div>
+        <div class="bubble popped"></div>
+        <div class="bubble word-b">加班</div>
+        <div class="bubble face"></div>
+      </div>
+      <p class="room-foot">没有倒计时，也没有失败</p>
+    </article>
+
+    <article class="room room--rage">
+      <div class="room-head"><span class="num">02</span><h2 class="room-title">🔥 狂暴发泄</h2></div>
+      <p class="room-sub">上传 TA 的照片，砸到爽</p>
+      <div class="target">🙂</div>
+      <div class="meter"><i></i></div>
+      <span class="fly">走开！</span>
+      <p class="room-foot">仅供自我解压，照片不上传</p>
+    </article>
+  </section>
+
+  <p class="caption">两种出气方式，一进来就能直接玩</p>
+
+  <div class="tags"><span class="tag">#出气小屋</span><span class="tag">#解压</span><span class="tag">#情绪出口</span></div>
+  <p class="brand">小红书 · 出气小屋 · 无广告 · 不用登录</p>
+</body>
+</html>
